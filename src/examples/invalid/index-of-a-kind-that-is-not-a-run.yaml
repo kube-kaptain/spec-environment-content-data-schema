@@ -1,0 +1,7 @@
+# Invalid: only an environment or a run-platform has content data.
+apiVersion: kaptain.org/environment-content-data-index/${Version}
+kind: product
+name: shop-product
+version: 1.4.3
+parts:
+  - kaptain-environment-content-data-1-x2y5z

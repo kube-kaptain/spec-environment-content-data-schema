@@ -1,0 +1,8 @@
+# Invalid: nothing describes a set, so nothing gives it a version.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: third-party-thing
+    kind: set
+    version: 1.0.0
+    resources: []

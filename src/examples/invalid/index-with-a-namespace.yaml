@@ -1,0 +1,8 @@
+# Invalid: the namespace always has the run's name, so it is not said twice.
+apiVersion: kaptain.org/environment-content-data-index/${Version}
+kind: environment
+name: run-shop-test
+version: 1.8.0
+namespace: run-shop-test
+parts:
+  - kaptain-environment-content-data-1-x2y5z

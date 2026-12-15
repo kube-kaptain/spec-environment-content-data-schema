@@ -1,0 +1,10 @@
+# Invalid: a product never holds another product.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: shop-product
+    kind: product
+    children:
+      - name: inner-product
+        kind: product
+        resources: []

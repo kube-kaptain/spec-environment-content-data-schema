@@ -1,0 +1,11 @@
+# Invalid: only a product has units under it.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: mailer
+    kind: app
+    resources: []
+    children:
+      - name: worker
+        kind: app
+        resources: []

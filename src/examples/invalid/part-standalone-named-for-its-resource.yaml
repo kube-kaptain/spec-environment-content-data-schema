@@ -1,0 +1,10 @@
+# Invalid: a standalone unit is named for its file, suffix included.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: shared
+    kind: standalone
+    resources:
+      - kind: ConfigMap
+        name: shared
+        sourcePath: configmap-shared.yaml

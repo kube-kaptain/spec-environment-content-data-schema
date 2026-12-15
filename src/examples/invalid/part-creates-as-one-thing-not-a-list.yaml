@@ -1,0 +1,14 @@
+# Invalid: a resource can create several things, so creates is a list.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: mailer
+    kind: app
+    resources:
+      - kind: EnvoyProxy
+        apiGroup: gateway.envoyproxy.io
+        name: mailer-proxy
+        sourcePath: mailer/envoyproxy.yaml
+        creates:
+          kind: Deployment
+          name: mailer-proxy

@@ -1,0 +1,8 @@
+# Invalid: the run's version is in the index only.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+version: 1.8.0
+children:
+  - name: mailer
+    kind: app
+    resources: []

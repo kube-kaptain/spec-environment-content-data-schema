@@ -1,0 +1,7 @@
+# Invalid: a part says it is a part. This one declares the index's name.
+apiVersion: kaptain.org/environment-content-data-index/${Version}
+part: 1
+children:
+  - name: mailer
+    kind: app
+    resources: []
