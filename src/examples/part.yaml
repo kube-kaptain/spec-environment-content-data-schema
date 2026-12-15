@@ -1,0 +1,138 @@
+# The one part of the environment in index.yaml, with every kind of unit and
+# every field a resource can carry.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: kaptain-environment-cleanup-policy.yaml
+    kind: standalone
+    resources:
+      - kind: ConfigMap
+        name: kaptain-environment-cleanup-policy
+        sourcePath: kaptain-environment-cleanup-policy.yaml
+  - name: kaptain-environment-content-data.yaml
+    kind: standalone
+    resources:
+      - kind: ConfigMap
+        name: kaptain-environment-content-data
+        sourcePath: kaptain-environment-content-data.yaml
+  - name: kaptain-environment-lineage-data.yaml
+    kind: standalone
+    resources:
+      - kind: ConfigMap
+        name: run-shop-test-env-lineage-data
+        sourcePath: kaptain-environment-lineage-data.yaml
+  - name: kaptain-image-pull-secrets
+    kind: bundle
+    resources:
+      - kind: Secret
+        name: ghcr-io
+        sourcePath: kaptain-image-pull-secrets/secret-ghcr-io.template.yaml
+  - name: mailer
+    kind: app
+    version: 3.1.0
+    resources:
+      - kind: ClusterRoleBinding
+        apiGroup: rbac.authorization.k8s.io
+        name: mailer-reader
+        clusterScoped: true
+        sourcePath: mailer/clusterrolebinding.yaml
+      - kind: CronJob
+        apiGroup: batch
+        name: mailer-digest
+        sourcePath: mailer/cronjob-digest.yaml
+        schedule: "0 6 * * *"
+        suspend: false
+        ttlSecondsAfterFinished: 3600
+        containers:
+          - name: digest
+            image: ghcr.io/example/mailer:3.1.0
+      - kind: EnvoyProxy
+        apiGroup: gateway.envoyproxy.io
+        name: mailer-proxy
+        sourcePath: mailer/envoyproxy.yaml
+        minReplicas: 2
+        maxReplicas: 6
+        containers:
+          - name: envoy
+            image: ghcr.io/example/envoy:1.36.2
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              memory: 256Mi
+        creates:
+          - kind: Deployment
+            apiGroup: apps
+            name: mailer-proxy
+          - kind: HorizontalPodAutoscaler
+            apiGroup: autoscaling
+            name: mailer-proxy
+          - kind: PodDisruptionBudget
+            apiGroup: policy
+            name: mailer-proxy
+          - kind: Service
+            name: mailer-proxy
+      - kind: Rollout
+        apiGroup: argoproj.io
+        name: mailer-api
+        sourcePath: mailer/rollout-api.yaml
+        replicas: 2
+        workloadRef:
+          kind: Deployment
+          apiGroup: apps
+          name: mailer-api
+      - kind: ScaledObject
+        apiGroup: keda.sh
+        name: mailer-api
+        sourcePath: mailer/scaledobject-api.yaml
+        minReplicas: 1
+        maxReplicas: 8
+        scaleTarget:
+          name: mailer-api
+  - name: shop-product
+    kind: product
+    version: 1.4.3
+    resources:
+      - kind: ConfigMap
+        name: shop-product-lineage-data
+        sourcePath: shop-product/kaptain-product-lineage-data.yaml
+    children:
+      - name: shop-web
+        kind: app
+        version: 2.3.1
+        resources:
+          - kind: Deployment
+            apiGroup: apps
+            name: shop-web
+            sourcePath: shop-product/shop-web/deployment.yaml
+            replicas: 3
+            initContainers:
+              - name: migrate
+                image: ghcr.io/example/shop-migrate:2.3.1
+            containers:
+              - name: web
+                image: ghcr.io/example/shop-web:2.3.1
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 256Mi
+          - kind: ConfigMap
+            name: shop-web-lineage-data
+            sourcePath: shop-product/shop-web/kaptain-app-lineage-data.yaml
+          - kind: HorizontalPodAutoscaler
+            apiGroup: autoscaling
+            name: shop-web
+            sourcePath: shop-product/shop-web/scaling/horizontalpodautoscaler.yaml
+            minReplicas: 2
+            maxReplicas: 10
+            scaleTarget:
+              kind: Deployment
+              apiGroup: apps
+              name: shop-web
+  - name: third-party-thing
+    kind: set
+    resources:
+      - kind: Service
+        name: third-party-thing
+        sourcePath: third-party-thing/service.yaml

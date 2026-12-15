@@ -1,0 +1,7 @@
+# Invalid: a child environment in a run-platform is an app, not a kind of its own.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: run-shop-test
+    kind: environment
+    resources: []

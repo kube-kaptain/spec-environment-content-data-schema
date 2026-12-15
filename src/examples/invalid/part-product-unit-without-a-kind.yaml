@@ -1,0 +1,9 @@
+# Invalid: a dir in a product is a unit only when something says what it is.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: shop-product
+    kind: product
+    children:
+      - name: shop-web
+        resources: []

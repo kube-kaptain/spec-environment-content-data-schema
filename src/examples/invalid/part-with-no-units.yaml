@@ -1,0 +1,4 @@
+# Invalid: a part holds at least one unit.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children: []

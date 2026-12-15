@@ -1,0 +1,13 @@
+# Invalid: a standalone unit is one loose manifest, so one resource.
+apiVersion: kaptain.org/environment-content-data-part/${Version}
+part: 1
+children:
+  - name: configmap-shared.yaml
+    kind: standalone
+    resources:
+      - kind: ConfigMap
+        name: shared
+        sourcePath: configmap-shared.yaml
+      - kind: Secret
+        name: shared
+        sourcePath: secret-shared.yaml

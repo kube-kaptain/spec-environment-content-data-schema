@@ -1,0 +1,23 @@
+apiVersion: kaptain.org/1.39
+kind: spec-check-filter-release
+metadata:
+  description: "Environment content data schemas - JSON Schemas for the index and the parts of the record an environment or run-platform build ships of what it deploys"
+
+spec:
+  layers:
+    - layer-github-flow-strict:[1.4]
+  global:
+    release:
+      versioning:
+        maxParts: '2'
+  main:
+    specBuild:
+      type: schema
+    docker:
+      platform: linux/amd64,linux/arm64
+    hooks:
+      postDockerTests: .github/bin/verify-schemas-on-examples.bash
+  platform:
+    githubActions:
+      release:
+        substitutedFiles: 'src/examples/index.yaml,src/examples/part.yaml'
